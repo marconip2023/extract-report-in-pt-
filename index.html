@@ -11,8 +11,8 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <!-- Babel for JSX Transpilation -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Lucide React Icons (UMD build) -->
+    <script src="https://unpkg.com/lucide-react"></script>
     <style>
         /* Ant Design Style Custom Scrollbar */
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
@@ -23,6 +23,15 @@
         .sidebar-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
         
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        
+        /* Animation keyframes for the toast to avoid missing plugin errors */
+        @keyframes slideInDown {
+            from { transform: translate(-50%, -100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .animate-toast {
+            animation: slideInDown 0.3s ease-out forwards;
+        }
     </style>
 </head>
 <body class="bg-[#f5f7fa]">
@@ -30,7 +39,8 @@
 
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
-        // Import Lucide icons from the global window object
+        
+        // Correct way to access Lucide icons in UMD environment
         const { 
             UploadCloud, FileText, ChevronLeft, MoreVertical, 
             Download, Search, Bot, X, File, FileUp, Menu,
@@ -38,7 +48,7 @@
             Store, Award, Users, FlaskConical, MessageSquare, PackageCheck, 
             Factory, Ship, ClipboardCheck, HelpCircle, MessageSquareText,
             Lock, MoreHorizontal, FileEdit, Inbox, Plus, Calendar, ChevronUp, SplitSquareHorizontal
-        } = lucide;
+        } = LucideReact;
 
         // --- Shared Components ---
         const AiBadge = () => (
@@ -104,9 +114,9 @@
             };
 
             const sidebarMenuGroups = [
-                [{ icon: Store, label: 'Home' }, { icon: Award, label: 'Product Management' }, { icon: Users, label: 'Supplier / Factory Management' }, { icon: FileText, label: 'Document Management' }],
-                [{ icon: FlaskConical, label: 'Product Testing', active: true }, { icon: MessageSquareText, label: 'Document Review' }, { icon: PackageCheck, label: 'QC Inspection' }, { icon: Search, label: 'Internal QC Inspection' }, { icon: Factory, label: 'Factory Audit' }, { icon: Ship, label: 'PO DoC Management' }],
-                [{ icon: Bot, label: 'AI Risk Screening' }, { icon: ClipboardCheck, label: 'Test Plan' }]
+                [{ icon: Store, label: '首頁' }, { icon: Award, label: '產品管理' }, { icon: Users, label: '供應商/工廠管理' }, { icon: FileText, label: '文件管理' }],
+                [{ icon: FlaskConical, label: '產品測試', active: true }, { icon: MessageSquareText, label: '文件審查' }, { icon: PackageCheck, label: 'QC 檢驗' }, { icon: Search, label: '內部 QC 檢驗' }, { icon: Factory, label: '工廠審核' }, { icon: Ship, label: 'PO DoC 管理' }],
+                [{ icon: Bot, label: 'AI 風險篩選' }, { icon: ClipboardCheck, label: '測試計劃' }]
             ];
 
             return (
@@ -120,12 +130,15 @@
                         <nav className="flex-1 overflow-y-auto custom-scrollbar py-2">
                             {sidebarMenuGroups.map((group, gIdx) => (
                                 <div key={gIdx} className={`py-3 ${gIdx !== 0 ? 'border-t border-[#1a62be]' : ''}`}>
-                                    {group.map((item, iIdx) => (
-                                        <div key={iIdx} className={`flex items-center px-5 py-3 cursor-pointer ${item.active ? 'text-white bg-[#004098]' : 'text-[#8ba6d3] hover:text-white hover:bg-[#004098]'}`}>
-                                            <item.icon size={22} className="shrink-0" />
-                                            <span className={`ml-4 text-sm whitespace-nowrap transition-opacity duration-300 ${isSidebarExpanded ? 'opacity-100' : 'opacity-0 w-0'}`}>{item.label}</span>
-                                        </div>
-                                    ))}
+                                    {group.map((item, iIdx) => {
+                                        const Icon = item.icon;
+                                        return (
+                                            <div key={iIdx} className={`flex items-center px-5 py-3 cursor-pointer ${item.active ? 'text-white bg-[#004098]' : 'text-[#8ba6d3] hover:text-white hover:bg-[#004098]'}`}>
+                                                <Icon size={22} className="shrink-0" />
+                                                <span className={`ml-4 text-sm whitespace-nowrap transition-opacity duration-300 ${isSidebarExpanded ? 'opacity-100' : 'opacity-0 w-0'}`}>{item.label}</span>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             ))}
                         </nav>
@@ -138,7 +151,15 @@
                             <div className="flex items-center gap-5 text-gray-500">
                                 <MessageSquare size={18} className="cursor-pointer" /> <Bell size={18} className="cursor-pointer" /> <Settings size={18} className="cursor-pointer" /> <HelpCircle size={18} className="cursor-pointer" />
                                 <div className="w-px h-5 bg-gray-200 mx-1"></div>
-                                <div className="flex items-center gap-2"><div className="text-right text-xs"><div className="font-medium text-gray-800">Billy Chan</div><div>User</div></div><div className="w-8 h-8 bg-[#e6f4ff] rounded-full flex items-center justify-center text-[#1677ff]"><User size={16} /></div></div>
+                                <div className="flex items-center gap-2">
+                                    <div className="text-right text-xs">
+                                        <div className="font-medium text-gray-800">Billy Chan</div>
+                                        <div>User</div>
+                                    </div>
+                                    <div className="w-8 h-8 bg-[#e6f4ff] rounded-full flex items-center justify-center text-[#1677ff]">
+                                        <User size={16} />
+                                    </div>
+                                </div>
                             </div>
                         </header>
 
@@ -158,10 +179,10 @@
 
                     {showAiModal && <AiExtractionModal onClose={() => setShowAiModal(false)} onConfirm={applyAiDataToForm} />}
                     {showToast && (
-                        <div className="fixed top-[24px] left-1/2 -translate-x-1/2 z-[1010] animate-bounce">
+                        <div className="fixed top-[24px] left-1/2 z-[1010] animate-toast">
                             <div className="bg-white rounded-lg px-4 py-2 flex items-center gap-2 shadow-xl border border-green-100">
                                 <div className="bg-green-500 rounded-full p-0.5 text-white"><Check size={12} /></div>
-                                <span className="text-[#000000df] text-sm">Report Uploaded</span>
+                                <span className="text-[#000000df] text-sm">報告已上傳</span>
                             </div>
                         </div>
                     )}
@@ -179,40 +200,40 @@
                     <div className="flex items-center justify-between mb-6">
                         <div className="flex items-center gap-4">
                             <h1 className="text-[24px] font-semibold">260007775</h1>
-                            <span className="px-2 py-0.5 text-xs rounded-md bg-[#f6ffed] text-[#389e0d] border border-[#b7eb8f] flex items-center gap-1"><Lock size={12}/> Completed</span>
+                            <span className="px-2 py-0.5 text-xs rounded-md bg-[#f6ffed] text-[#389e0d] border border-[#b7eb8f] flex items-center gap-1"><Lock size={12}/> 已完成</span>
                             <button className="w-7 h-7 rounded-md border border-[#d9d9d9] flex items-center justify-center text-gray-400 bg-white"><MoreHorizontal size={16} /></button>
                             <span className="px-3 py-1 text-xs rounded-full bg-[#5c6b7e] text-white">ECD: 24 Mar 2026</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm font-medium"><FileEdit size={16} /> Quality Requirement <CheckCircle2 size={16} className="text-gray-300" /></div>
+                        <div className="flex items-center gap-2 text-sm font-medium"><FileEdit size={16} /> 質量要求 <CheckCircle2 size={16} className="text-gray-300" /></div>
                     </div>
                     <div className="grid grid-cols-2 gap-6 mb-6">
                         <div className="bg-white rounded-lg border border-[#f0f0f0] p-6 shadow-sm flex flex-col min-h-[400px]">
                             <div className="flex flex-wrap gap-2 mb-6 pb-5 border-b">
-                                <span className="bg-[#e6f4ff] text-[#1677ff] px-4 py-1.5 rounded-full text-sm font-medium border border-[#91caff]">Product Testing Requirements</span>
-                                {['Products (1)', 'Supplier', 'PO', 'Test Plan (1)'].map(t => <span key={t} className="text-[#000000a6] px-4 py-1.5 rounded-full text-sm hover:bg-[#f5f5f5] cursor-pointer">{t}</span>)}
+                                <span className="bg-[#e6f4ff] text-[#1677ff] px-4 py-1.5 rounded-full text-sm font-medium border border-[#91caff]">產品測試要求</span>
+                                {['產品 (1)', '供應商', 'PO', '測試計劃 (1)'].map(t => <span key={t} className="text-[#000000a6] px-4 py-1.5 rounded-full text-sm hover:bg-[#f5f5f5] cursor-pointer">{t}</span>)}
                             </div>
                             <div className="grid grid-cols-[200px_1fr] gap-y-5 text-sm">
-                                <div className="text-[#00000073]">Selected Service Providers</div><div className="text-[#000000df]">-</div>
-                                <div className="text-[#00000073]">Service Level</div><div className="text-[#000000df]">Regular</div>
-                                <div className="text-[#00000073]">Exported Market</div><div className="text-[#000000df]">Europe</div>
-                                <div className="text-[#00000073]">Country of Origin</div><div className="text-[#000000df]">Afghanistan</div>
-                                <div className="text-[#00000073]">Intended Usage</div><div className="text-[#000000df]">Adult Product</div>
+                                <div className="text-[#00000073]">所選服務提供商</div><div className="text-[#000000df]">-</div>
+                                <div className="text-[#00000073]">服務等級</div><div className="text-[#000000df]">普通</div>
+                                <div className="text-[#00000073]">出口市場</div><div className="text-[#000000df]">歐洲</div>
+                                <div className="text-[#00000073]">原產地</div><div className="text-[#000000df]">阿富汗</div>
+                                <div className="text-[#00000073]">預期用途</div><div className="text-[#000000df]">成人用品</div>
                             </div>
                         </div>
                         <div className="bg-white rounded-lg border border-[#f0f0f0] p-6 shadow-sm flex flex-col items-center justify-center text-gray-400 min-h-[400px]">
                             <Inbox size={48} strokeWidth={1} className="mb-2 opacity-50" />
-                            <div className="text-sm">No Quotation</div>
+                            <div className="text-sm">無報價</div>
                         </div>
                     </div>
                     <div className="bg-white rounded-lg border shadow-sm overflow-hidden mt-10">
                         <div className="p-4 flex justify-end">
-                            <button onClick={onUploadClick} className="bg-[#1677ff] text-white px-5 py-2 rounded-md text-sm hover:bg-[#4096ff] flex items-center gap-2"><FileUp size={16}/> Upload Report</button>
+                            <button onClick={onUploadClick} className="bg-[#1677ff] text-white px-5 py-2 rounded-md text-sm hover:bg-[#4096ff] flex items-center gap-2"><FileUp size={16}/> 上傳報告</button>
                         </div>
                         <table className="w-full text-sm text-left border-t">
-                            <thead className="bg-[#fafafa]"><tr><th className="p-4">Report Name</th><th className="p-4">Issue Date</th><th className="p-4">Result</th><th className="p-4 text-right">Action</th></tr></thead>
+                            <thead className="bg-[#fafafa]"><tr><th className="p-4">報告名稱</th><th className="p-4">發佈日期</th><th className="p-4">結果</th><th className="p-4 text-right">操作</th></tr></thead>
                             <tbody>
                                 {reports.map((r, i) => (
-                                    <tr key={i} className="border-t hover:bg-gray-50"><td className="p-4 text-[#1677ff]">{r.id}</td><td className="p-4">{r.issueDate}</td><td className="p-4"><span className="px-2 py-0.5 rounded-md border text-xs bg-green-50 text-green-600 border-green-200">{r.result}</span></td><td className="p-4 text-right"><button className="text-[#1677ff] hover:underline">View</button></td></tr>
+                                    <tr key={i} className="border-t hover:bg-gray-50"><td className="p-4 text-[#1677ff]">{r.id}</td><td className="p-4">{r.issueDate}</td><td className="p-4"><span className="px-2 py-0.5 rounded-md border text-xs bg-green-50 text-green-600 border-green-200">{r.result}</span></td><td className="p-4 text-right"><button className="text-[#1677ff] hover:underline">查看</button></td></tr>
                                 ))}
                             </tbody>
                         </table>
@@ -236,44 +257,44 @@
             return (
                 <div className="flex gap-6 pb-12">
                     <div className="w-[280px] shrink-0 flex flex-col gap-4">
-                        <button onClick={onBack} className="text-[#000000a6] hover:text-[#1677ff] flex items-center gap-1 text-sm"><ChevronLeft size={16}/> Back to Details</button>
-                        <div className="bg-[#e6f4ff] rounded-lg border border-[#91caff] p-4 flex justify-between items-center"><span className="font-medium text-[#1677ff]">Report 1</span><MoreVertical size={16} className="text-[#1677ff]"/></div>
-                        <button className="flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#1677ff] text-[#1677ff] rounded-md bg-white hover:bg-blue-50 text-sm font-medium"><Plus size={16}/> Add Report</button>
+                        <button onClick={onBack} className="text-[#000000a6] hover:text-[#1677ff] flex items-center gap-1 text-sm"><ChevronLeft size={16}/> 返回詳細資料</button>
+                        <div className="bg-[#e6f4ff] rounded-lg border border-[#91caff] p-4 flex justify-between items-center"><span className="font-medium text-[#1677ff]">報告 1</span><MoreVertical size={16} className="text-[#1677ff]"/></div>
+                        <button className="flex items-center justify-center gap-1.5 py-2 border border-dashed border-[#1677ff] text-[#1677ff] rounded-md bg-white hover:bg-blue-50 text-sm font-medium"><Plus size={16}/> 添加報告</button>
                     </div>
                     <div className="flex-1 bg-white rounded-lg shadow-sm border p-8 max-w-[800px]">
-                        <h2 className="text-base font-medium mb-4">1. Report Result</h2>
+                        <h2 className="text-base font-medium mb-4">1. 報告結果</h2>
                         <div className="flex gap-6 mb-8">
                             {['Pass', 'Fail', 'Report As Is'].map(r => <CustomRadio key={r} label={r} checked={formData.result === r} onChange={() => setFormData({...formData, result: r})} />)}
                         </div>
                         <div className="mb-8">
-                            <div className="text-sm font-medium mb-2">Upload report file</div>
+                            <div className="text-sm font-medium mb-2">上傳報告文件</div>
                             {!file ? (
                                 <div onClick={() => setFile({name:'declaration.pdf', size:'329kb'})} className="border border-dashed rounded-lg p-10 text-center cursor-pointer hover:border-[#1677ff] bg-[#fafafa]">
                                     <div className="flex justify-center mb-2 text-gray-300"><UploadCloud size={40}/></div>
-                                    <div className="text-sm">Click to upload</div>
+                                    <div className="text-sm">點擊上傳</div>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
                                     <div className="flex justify-between p-3 border rounded-md"><div className="flex items-center gap-2"><File className="text-[#1677ff]" size={20}/> <span className="text-sm text-[#1677ff]">{file.name}</span></div><X className="cursor-pointer text-gray-300" size={16} onClick={()=>setFile(null)}/></div>
                                     <div className="bg-[#e6f4ff] border border-[#91caff] rounded-md p-3 flex justify-between items-center shadow-sm">
-                                        <div className="flex items-center gap-2"><Bot size={18} className="text-[#1677ff]"/> <span className="text-xs">👉 You can use AI to auto-fill fields.</span></div>
-                                        <button onClick={handleAiExtract} className="bg-white border border-[#1677ff] text-[#1677ff] px-4 py-1 rounded text-xs font-medium">{isExtracting ? 'Extracting...' : (aiAppliedFields.length > 0 ? 'View Extraction' : 'Click to Extract')}</button>
+                                        <div className="flex items-center gap-2"><Bot size={18} className="text-[#1677ff]"/> <span className="text-xs">👉 您可以使用 AI 自動填充欄位。</span></div>
+                                        <button onClick={handleAiExtract} className="bg-white border border-[#1677ff] text-[#1677ff] px-4 py-1 rounded text-xs font-medium">{isExtracting ? '擷取中...' : (aiAppliedFields.length > 0 ? '查看擷取內容' : '點擊擷取')}</button>
                                     </div>
                                 </div>
                             )}
                         </div>
                         <div className="space-y-6">
-                            <div><div className="text-sm font-medium mb-2 flex items-center">Report Name {aiAppliedFields.includes('reportName') && <AiBadge/>}</div><input value={formData.reportName} onChange={e=>setFormData({...formData, reportName:e.target.value})} className="w-full border rounded-md px-3 py-2 text-sm outline-none focus:border-[#1677ff]"/></div>
-                            <div><div className="text-sm font-medium mb-2 flex items-center">Issued by {aiAppliedFields.includes('issuedBy') && <AiBadge/>}</div><div className="w-full border rounded-md px-3 py-2 text-sm flex justify-between text-gray-400 bg-white">{formData.issuedBy || 'Select Lab'} <ChevronDown size={14}/></div></div>
-                            <div className="w-1/2 pr-4"><div className="text-sm font-medium mb-2 flex items-center">Issue Date {aiAppliedFields.includes('issueDate') && <AiBadge/>}</div><div className="w-full border rounded-md px-3 py-2 text-sm flex justify-between bg-white text-gray-400">08/04/2026 <Calendar size={14}/></div></div>
-                            <div><div className="text-sm font-medium mb-3 flex items-center">Validation {aiAppliedFields.includes('validation') && <AiBadge/>}</div><div className="flex flex-wrap gap-4">{['1 year', '2 years', '5 years', 'Custom'].map(v => <CustomRadio key={v} label={v} checked={formData.validation === v} onChange={()=>setFormData({...formData, validation:v})}/>)}</div></div>
+                            <div><div className="text-sm font-medium mb-2 flex items-center">報告名稱 {aiAppliedFields.includes('reportName') && <AiBadge/>}</div><input value={formData.reportName} onChange={e=>setFormData({...formData, reportName:e.target.value})} className="w-full border rounded-md px-3 py-2 text-sm outline-none focus:border-[#1677ff]"/></div>
+                            <div><div className="text-sm font-medium mb-2 flex items-center">發佈者 {aiAppliedFields.includes('issuedBy') && <AiBadge/>}</div><div className="w-full border rounded-md px-3 py-2 text-sm flex justify-between text-gray-400 bg-white">{formData.issuedBy || '選擇實驗室'} <ChevronDown size={14}/></div></div>
+                            <div className="w-1/2 pr-4"><div className="text-sm font-medium mb-2 flex items-center">發佈日期 {aiAppliedFields.includes('issueDate') && <AiBadge/>}</div><div className="w-full border rounded-md px-3 py-2 text-sm flex justify-between bg-white text-gray-400">08/04/2026 <Calendar size={14}/></div></div>
+                            <div><div className="text-sm font-medium mb-3 flex items-center">有效期 {aiAppliedFields.includes('validation') && <AiBadge/>}</div><div className="flex flex-wrap gap-4">{['1 年', '2 年', '5 年', '自定義'].map(v => <CustomRadio key={v} label={v} checked={formData.validation === v} onChange={()=>setFormData({...formData, validation:v})}/>)}</div></div>
                         </div>
                         <div className="mt-10 mb-8 relative" ref={itemDropdownRef}>
-                            <h2 className="text-base font-medium mb-4">2. Item Name</h2>
-                            <div onClick={()=>setIsItemDropdownOpen(!isItemDropdownOpen)} className="w-full border rounded-md px-3 py-2 text-sm flex justify-between cursor-pointer"><span className="text-gray-400">Select</span><ChevronDown size={14}/></div>
+                            <h2 className="text-base font-medium mb-4">2. 項目名稱</h2>
+                            <div onClick={()=>setIsItemDropdownOpen(!isItemDropdownOpen)} className="w-full border rounded-md px-3 py-2 text-sm flex justify-between cursor-pointer"><span className="text-gray-400">選擇</span><ChevronDown size={14}/></div>
                             {isItemDropdownOpen && <div className="absolute z-10 w-full mt-1 bg-white border rounded-lg shadow-lg py-2"><label className="flex items-center gap-3 px-3 py-2 hover:bg-[#f5f5f5] cursor-pointer"><input type="checkbox" className="w-4 h-4"/><span className="text-sm">Auto Test Product (AUTO-001)</span></label></div>}
                         </div>
-                        <div className="pt-8 border-t flex justify-end"><button onClick={onSubmit} className="bg-[#1677ff] text-white px-6 py-2 rounded-md text-sm hover:bg-[#4096ff]">Submit Report</button></div>
+                        <div className="pt-8 border-t flex justify-end"><button onClick={onSubmit} className="bg-[#1677ff] text-white px-6 py-2 rounded-md text-sm hover:bg-[#4096ff]">提交報告</button></div>
                     </div>
                 </div>
             );
@@ -285,36 +306,40 @@
         function AiExtractionModal({ onClose, onConfirm }) {
             const [selected, setSelected] = useState({ reportName: true, issuedBy: true, issueDate: false, reportId: true, remark: false });
             return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-8 animate-in fade-in duration-200">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-8">
                     <div className="bg-white rounded-lg shadow-2xl w-full max-w-[1100px] h-[80vh] flex flex-col overflow-hidden">
                         <div className="flex items-center justify-between px-4 py-3 border-b shrink-0 bg-white">
-                            <div className="flex items-center gap-2 font-medium"><Bot className="text-[#1677ff]"/> Test Report AI Data Reconciliation</div>
-                            <div className="flex items-center gap-3"><button onClick={onClose} className="px-3 py-1.5 border border-[#1677ff] text-[#1677ff] text-xs rounded hover:bg-blue-50 font-medium">Exit</button><button onClick={()=>onConfirm(selected)} className="px-5 py-1.5 bg-[#1677ff] text-white text-xs rounded hover:bg-[#4096ff] font-medium">Apply Items</button><X className="text-gray-400 cursor-pointer ml-2" onClick={onClose}/></div>
+                            <div className="flex items-center gap-2 font-medium"><Bot className="text-[#1677ff]"/> 測試報告 AI 數據對齊</div>
+                            <div className="flex items-center gap-3">
+                                <button onClick={onClose} className="px-3 py-1.5 border border-[#1677ff] text-[#1677ff] text-xs rounded hover:bg-blue-50 font-medium">退出</button>
+                                <button onClick={()=>onConfirm(selected)} className="px-5 py-1.5 bg-[#1677ff] text-white text-xs rounded hover:bg-[#4096ff] font-medium">套用項</button>
+                                <X className="text-gray-400 cursor-pointer ml-2" onClick={onClose}/>
+                            </div>
                         </div>
                         <div className="flex-1 flex bg-[#f0f2f5] gap-1 overflow-hidden">
                             <div className="flex-[3] bg-white flex flex-col overflow-hidden border-r">
-                                <div className="p-2 border-b bg-[#fafafa] text-xs font-medium text-gray-500 flex justify-between px-4">AI Extracted File (1) <span className="text-[#1677ff] cursor-pointer">View PDF location</span></div>
+                                <div className="p-2 border-b bg-[#fafafa] text-xs font-medium text-gray-500 flex justify-between px-4">AI 擷取文件 (1) <span className="text-[#1677ff] cursor-pointer">查看 PDF 位置</span></div>
                                 <div className="flex-1 bg-[#525659] flex justify-center p-6 overflow-auto">
                                     <div className="bg-white w-[500px] h-[700px] shadow-lg p-10 font-serif text-sm relative">
                                         <div className="absolute top-[180px] left-[40px] w-[200px] h-6 bg-blue-100/50 border border-blue-300"></div>
-                                        <div className="text-xl font-bold mb-8">LABORATORY TEST REPORT</div>
-                                        <div className="mb-4 font-bold">1. PRODUCT IDENTIFICATION:</div>
+                                        <div className="text-xl font-bold mb-8">實驗室測試報告</div>
+                                        <div className="mb-4 font-bold">1. 產品標識:</div>
                                         <div className="text-xs mb-8">Microfiber Living Room Chair</div>
-                                        <div className="font-bold">Laboratory:</div><div>1004,TUV</div>
+                                        <div className="font-bold">實驗室:</div><div>1004,TUV</div>
                                     </div>
                                 </div>
                             </div>
                             <div className="flex-[2] flex flex-col bg-[#001d3d] overflow-hidden min-w-[360px] p-4 gap-4">
-                                <div className="text-white flex items-center gap-2"><SplitSquareHorizontal size={20}/> <div><div className="font-bold">AI Data Select</div><div className="text-[10px] text-blue-200">Review conflicts to proceed</div></div></div>
+                                <div className="text-white flex items-center gap-2"><SplitSquareHorizontal size={20}/> <div><div className="font-bold">AI 數據選擇</div><div className="text-[10px] text-blue-200">檢查衝突以繼續</div></div></div>
                                 <div className="flex-1 overflow-auto space-y-3 pr-1 custom-scrollbar">
                                     <div className="bg-white rounded-md p-3">
-                                        <div className="font-bold text-xs text-gray-400 mb-2">Product Name</div>
+                                        <div className="font-bold text-xs text-gray-400 mb-2">產品名稱</div>
                                         <div className="flex justify-between items-center"><label className="flex gap-2 text-sm font-medium"><input type="checkbox" checked={selected.reportName} onChange={()=>setSelected({...selected, reportName:!selected.reportName})}/> Microfiber Living Room Chair...</label><span className="text-[#1677ff] text-[10px] font-bold"><FileText size={10} className="inline"/> #1</span></div>
                                     </div>
                                     <div className="bg-white rounded-md p-3 space-y-4">
-                                        <div className="font-bold text-xs text-gray-400">Lab (1)</div>
-                                        <div><div className="text-[10px] text-gray-400 mb-1">Laboratory Name</div><div className="flex justify-between items-center"><label className="flex gap-2 text-sm font-medium"><input type="checkbox" checked={selected.issuedBy} onChange={()=>setSelected({...selected, issuedBy:!selected.issuedBy})}/> 1004,TUV</label><span className="text-[#1677ff] text-[10px] font-bold"><FileText size={10} className="inline"/> #1</span></div></div>
-                                        <div><div className="text-[10px] text-gray-400 mb-1">Issue Date</div><div className="flex justify-between items-center"><label className="flex gap-2 text-sm font-medium"><input type="checkbox" checked={selected.issueDate} onChange={()=>setSelected({...selected, issueDate:!selected.issueDate})}/> 12 Jun 2026</label><span className="text-[#1677ff] text-[10px] font-bold"><FileText size={10} className="inline"/> #1</span></div></div>
+                                        <div className="font-bold text-xs text-gray-400">實驗室 (1)</div>
+                                        <div><div className="text-[10px] text-gray-400 mb-1">實驗室名稱</div><div className="flex justify-between items-center"><label className="flex gap-2 text-sm font-medium"><input type="checkbox" checked={selected.issuedBy} onChange={()=>setSelected({...selected, issuedBy:!selected.issuedBy})}/> 1004,TUV</label><span className="text-[#1677ff] text-[10px] font-bold"><FileText size={10} className="inline"/> #1</span></div></div>
+                                        <div><div className="text-[10px] text-gray-400 mb-1">發佈日期</div><div className="flex justify-between items-center"><label className="flex gap-2 text-sm font-medium"><input type="checkbox" checked={selected.issueDate} onChange={()=>setSelected({...selected, issueDate:!selected.issueDate})}/> 12 Jun 2026</label><span className="text-[#1677ff] text-[10px] font-bold"><FileText size={10} className="inline"/> #1</span></div></div>
                                     </div>
                                 </div>
                             </div>
